@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>Security Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--bg:#080d18;--panel:#101827;--panel2:#131f31;--line:#243247;--text:#edf4ff;--muted:#8fa1b9;--blue:#4d9dff;--cyan:#4de0d0;--green:#42d69a;--yellow:#ffc66d;--red:#ff6e7c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(37,105,180,.18),transparent 34%),radial-gradient(ellipse at 90% 15%,rgba(32,192,184,.09),transparent 28%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(130,165,205,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(130,165,205,.07) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+.shell{position:relative;max-width:1120px;margin:auto;padding:34px 24px 28px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:46px}.brand{display:flex;align-items:center;gap:14px}.brand-mark{width:52px;height:52px;border:1px solid #2c5c8e;background:linear-gradient(145deg,#152d4b,#0d1a2c);border-radius:16px;display:grid;place-items:center;box-shadow:0 8px 28px #0006}.brand-mark svg{width:34px;height:34px;fill:#4e9dff}.brand-meta{font-size:11px;letter-spacing:2px;color:#7f97b5;text-transform:uppercase;font-family:"DM Mono",monospace}.brand-title{font-size:15px;font-weight:800;letter-spacing:.5px;margin-top:3px}.live{font:11px "DM Mono",monospace;color:var(--green);border:1px solid #235b4b;background:#102a27;padding:8px 12px;border-radius:30px;display:flex;gap:8px;align-items:center}.live i{font-size:8px}
+.hero{margin-bottom:28px;max-width:760px}.eyebrow{font:11px "DM Mono",monospace;letter-spacing:2.4px;color:var(--cyan);text-transform:uppercase;margin-bottom:13px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.12;letter-spacing:-1.8px;margin:0 0 14px;font-weight:800}.hero h1 span{color:var(--blue)}.hero p{color:var(--muted);line-height:1.8;margin:0;font-size:14px;max-width:680px}
+.panel{background:linear-gradient(145deg,rgba(19,31,49,.97),rgba(13,22,36,.98));border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 55px #0004}.input-panel{padding:26px;margin-bottom:22px}.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}.panel-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#17345a;color:var(--blue);font-size:17px}.panel-head h2{font-size:15px;margin:0;font-weight:800}.panel-head small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.field-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:12px;font-weight:700;color:#cbd8e9}.field-label span:last-child{font:10px "DM Mono",monospace;color:var(--muted);font-weight:400}.input-wrap{display:flex;position:relative}.input-wrap input{width:100%;height:56px;border:1px solid #31435c;background:#091321;color:#f3f8ff;border-radius:12px;padding:0 56px 0 17px;font:14px "DM Mono",monospace;outline:none;transition:.2s}.input-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4d9dff20}.input-wrap input::placeholder{color:#53657d}.eye{position:absolute;right:7px;top:7px;width:42px;height:42px;border:0;border-radius:9px;background:#1a2b41;color:#a9bdd5;cursor:pointer;font-size:17px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:10px;padding:12px 18px;font:700 12px Manrope,sans-serif;cursor:pointer;transition:.2s}.btn-primary{background:linear-gradient(110deg,#277de0,#39a6e9);color:white;box-shadow:0 7px 20px #1677d633}.btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn-ghost{background:#1b293c;color:#c0cee0;border:1px solid #34445b}.btn-ghost:hover{background:#25364c}.privacy{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin-top:18px;background:#10242a;border:1px solid #21464a;border-radius:10px;color:#9fc9c8;font-size:11px;line-height:1.65}.privacy i{color:var(--cyan);font-size:15px;margin-top:1px}
+#result{display:none;scroll-margin-top:20px}.result-top{display:flex;align-items:center;justify-content:space-between;margin:28px 2px 14px}.result-top h2{font-size:17px;margin:0}.result-top span{font:10px "DM Mono",monospace;color:var(--muted);letter-spacing:1px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-bottom:18px}.score-panel{padding:25px;text-align:center;display:flex;flex-direction:column;justify-content:center}.score-label{font:10px "DM Mono",monospace;color:var(--muted);letter-spacing:2px;text-transform:uppercase}.score-ring{width:158px;height:158px;border-radius:50%;margin:20px auto 15px;display:grid;place-items:center;background:conic-gradient(var(--score-color,var(--blue)) var(--score-deg,0deg),#26354a 0);position:relative}.score-ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#111c2c}.score-inner{position:relative}.score-num{font-size:43px;line-height:1;font-weight:800;letter-spacing:-2px}.score-outof{font:10px "DM Mono",monospace;color:var(--muted);margin-top:7px}.strength{font-size:16px;font-weight:800;margin-bottom:6px}.strength-desc{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+.detail-panel{padding:24px}.detail-heading{display:flex;align-items:center;gap:10px;margin-bottom:18px}.detail-heading i{font-size:18px;color:var(--cyan)}.detail-heading h3{font-size:14px;margin:0}.detected{border:1px solid #2c4b6d;background:linear-gradient(120deg,#142a44,#122033);border-radius:13px;padding:18px;margin-bottom:16px}.detected-label{font:10px "DM Mono",monospace;color:#8ba6c6;text-transform:uppercase;letter-spacing:1.5px}.detected-name{font-size:24px;font-weight:800;margin:7px 0 5px;color:#8fc3ff}.detected-desc{font-size:11px;line-height:1.7;color:#a8bad0;margin:0}.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.meta-box{background:#0c1726;border:1px solid #26364b;border-radius:11px;padding:13px}.meta-box small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}.meta-box strong{font:13px "DM Mono",monospace;color:#e5efff}
+.content-panel{padding:23px;margin-bottom:18px}.section-heading{display:flex;align-items:center;gap:10px;margin-bottom:17px}.section-heading i{color:var(--blue);font-size:17px}.section-heading h3{font-size:14px;margin:0;font-weight:800}.section-heading p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.check{padding:13px;border:1px solid #26364b;background:#0c1726;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:11px;color:#c4d1e1}.check i{font-size:15px}.check.ok i{color:var(--green)}.check.no i{color:var(--red)}
+.recommendations{display:grid;gap:10px}.recommendation{display:flex;gap:11px;padding:13px 14px;border-radius:10px;background:#0d1b2a;border:1px solid #26384c;font-size:11px;line-height:1.7;color:#c4d2e2}.recommendation i{font-size:15px;color:var(--cyan);margin-top:1px}.recommendation.warn i{color:var(--yellow)}.recommendation.danger i{color:var(--red)}
+.standards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.standard{padding:14px;background:#0c1726;border:1px solid #26364b;border-radius:11px}.standard strong{font-size:12px;display:block;margin-bottom:7px}.standard p{font-size:10px;color:var(--muted);line-height:1.65;margin:0}.tag{display:inline-block;margin-top:10px;padding:4px 8px;border-radius:5px;font:9px "DM Mono",monospace;background:#17372e;color:#6fe0b0}.tag.caution{background:#3b3020;color:#ffd28b}.tag.bad{background:#3a222a;color:#ff9aa4}
+.empty-note{padding:15px;border:1px dashed #34445b;border-radius:10px;color:var(--muted);font-size:11px;line-height:1.7}
+footer{text-align:center;color:#60738c;font:10px "DM Mono",monospace;padding:22px 0 5px}
+@media(max-width:760px){.shell{padding:22px 15px}.topbar{margin-bottom:34px}.grid{grid-template-columns:1fr}.score-panel{min-height:280px}.standards{grid-template-columns:1fr}.hero h1{letter-spacing:-1px}.input-panel,.detail-panel,.content-panel{padding:19px}}
+@media(max-width:460px){.live{font-size:9px;padding:7px 9px}.brand-mark{width:45px;height:45px}.brand-meta{font-size:9px}.brand-title{font-size:13px}.checks{grid-template-columns:1fr}.meta-row{grid-template-columns:1fr 1fr}.actions .btn{flex:1}.result-top span{font-size:8px}}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-field label{display:block;font-size:11px;font-weight:700;color:#cbd8e9;margin:0 0 8px}.form-field input,.form-field select{width:100%;height:48px;border:1px solid #31435c;background:#091321;color:#edf4ff;border-radius:10px;padding:0 13px;font:12px Manrope,sans-serif;outline:none}.form-field input:focus,.form-field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4d9dff20}.form-field select option{background:#101827}.stage-number{font:10px "DM Mono",monospace;color:var(--cyan);letter-spacing:1.5px;margin-bottom:9px}.output-box{margin-top:17px;padding:15px;border:1px solid #2b4763;background:#091522;border-radius:12px;display:none}.output-box textarea{width:100%;min-height:90px;resize:vertical;background:transparent;border:0;outline:0;color:#a9d1ff;font:12px/1.7 "DM Mono",monospace;overflow-wrap:anywhere}.output-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;color:#a8bad0;font-size:10px}.status-line{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6}.stage-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#66809e;font:10px "DM Mono",monospace;letter-spacing:1.5px}.stage-divider:before,.stage-divider:after{content:"";height:1px;background:#243247;flex:1}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.result-top{margin-top:0}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.output-title{align-items:flex-start;flex-direction:column}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-label="Dragon security mark">
+      <svg viewBox="0 0 512 512" role="img" aria-label="Dragon emblem"><path d="M259.7 135.3s-40.4 1.1-106.8 29c-67.7 28.4-104.3 63-104.3 63S147 159.5 264 145.2zm155.8 49l5.2-.8s-33.3-33.5-92.3-45.8c33.4 10.1 63 24.8 87.1 46.6m9.9 14.3c.7-1.5 3.8 4.1 6 6.4c.1.5.3.8-.9.6c-.1-.5-.3-.6-.3-.6s-2.9-1.4-3.9-2.5c-.9-1.1-1.2-3.1-.9-3.9M512 364.8s-.5-73.5-116.7-79.6c-14.7-.8-33.2-.7-51.8 1c-91.7 9.9-105.2-97-36.5-108.9c28.5-5.1 64.2 7.2 99.1 19.6c.3 4.2.8 7.8 3.8 11c3.1 3.2 13.9 5.9 17.4 7.5s14.9 7.4 22.3 15.4c1.2-2.8 12.4-11.7 12.4-11.7s-2.8.3-9.7-1.5c-6.9-1.9-15.5-8.6-15.7-9s-.4-1.1 1.1-1.5c1.1-1.1-1.9-4.1-3.2-5.1c-1.3-1.1-10.4-13.7-10.7-14c-.3-.3-.9-.9-.9-.9c-1.8-.4-9.3 1.7-9.3 1.7s-12.3-4.7-17.5-16.7c.3 2.2-1.6 4.7.9 9.6c-6.4-2-12-5.9-17.2-16.5c-1.9 6.4 1 10.2 1 10.2s-14.8-2.7-18.4-15.8c-2 6.2.9 9.6.9 9.6s-24.7-10.1-63.7-6.5c-26.4.1-36.2-45.4-34.5-53.4c0 0-39.6-16.3-114.7-18.1S15.1 102.6 15.1 102.6s130.9-18.7 240.3 14c5.1 15.7 18.4 41.3 25.4 53.6c-15.5 13-33.2 25.6-32.5 64.2s36.8 69.1 77.7 66.3c38.9-1.6 65.8-3.8 99.8 10c32.6 14.2 62.9 64 69.8 110.7c-6-35.1-20.7-108.8-83.8-125.7c86.7 6.6 100.2 69.1 100.2 69.1m-254.9-235l-4-9.6s-51.5-4.2-119.1 7S0 168.8 0 168.8s137.3-48.6 257.1-39"/></svg>
+    </div>
+    <div><div class="brand-meta">Security Lab / Local Analysis</div><div class="brand-title">PASSWORD & HASH ANALYZER</div></div>
+  </div>
+  <div class="live"><i class="bi bi-circle-fill"></i> CLIENT-SIDE ONLY</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">[ Defensive Security Toolkit ]</div>
+  <h1>Kenali kekuatan.<br><span>Perkuat keamanan.</span></h1>
+  <p>Analisis karakter password dan identifikasi pola algoritma hash secara otomatis. Seluruh pemeriksaan dilakukan langsung di browser tanpa mengirim input ke server.</p>
+</section>
+
+<section class="panel input-panel" id="passwordStrengthSection">
+  <div class="stage-number">01 / PASSWORD STRENGTH TEST</div>
+  <div class="panel-head"><div class="panel-icon"><i class="bi bi-key"></i></div><div><h2>Pengujian Kekuatan Password</h2><small>Analisis pola tebakan, panjang, variasi, dan kemudahan password untuk ditebak</small></div></div>
+  <label class="field-label" for="passwordInput"><span>BUAT / MASUKKAN PASSWORD</span><span>PLAINTEXT</span></label>
+  <div class="input-wrap"><input id="passwordInput" type="password" placeholder="Masukkan password yang ingin diuji..." autocomplete="off" autocapitalize="off" spellcheck="false"><button class="eye" id="togglePassword" type="button" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button></div>
+  <div class="actions"><button class="btn btn-primary" id="analyzePasswordBtn" type="button"><i class="bi bi-shield-check me-2"></i> UJI KEKUATAN PASSWORD</button><button class="btn btn-ghost" id="clearPasswordBtn" type="button"><i class="bi bi-x-circle me-2"></i> KOSONGKAN</button></div>
+  <div class="privacy"><i class="bi bi-shield-lock-fill"></i><div><strong>Privasi:</strong> password diproses secara lokal di browser. Jangan gunakan password produksi atau password pribadi yang sedang aktif pada perangkat yang tidak tepercaya.</div></div>
+  <div id="strengthResult" style="display:none;margin-top:22px">
+    <div class="grid">
+      <section class="panel score-panel"><div class="score-label">PASSWORD STRENGTH</div><div class="score-ring" id="strengthRing"><div class="score-inner"><div class="score-num" id="strengthScore">0</div><div class="score-outof">SCORE / 100</div></div></div><div class="strength" id="strengthTitle">-</div><p class="strength-desc" id="strengthDescription"></p></section>
+      <section class="panel detail-panel"><div class="detail-heading"><i class="bi bi-list-check"></i><h3>Hasil Pemeriksaan Karakter</h3></div><div class="checks" id="strengthChecks"></div><div class="recommendations" id="strengthRecommendations" style="margin-top:14px"></div></section>
+    </div>
+  </div>
+</section>
+
+<div class="stage-divider">PASSWORD TO HASH</div>
+
+<section class="panel input-panel" id="hashGeneratorSection">
+  <div class="stage-number">02 / PASSWORD HASH GENERATOR</div>
+  <div class="panel-head"><div class="panel-icon"><i class="bi bi-fingerprint"></i></div><div><h2>Konversi Password Menjadi Hash</h2><small>Buat hash password menggunakan algoritma password hashing</small></div></div>
+  <div class="form-grid">
+    <div class="form-field"><label for="generatorPassword">PASSWORD YANG AKAN DI-HASH</label><input id="generatorPassword" type="password" placeholder="Masukkan password plaintext" autocomplete="off"></div>
+    <div class="form-field"><label for="hashAlgorithm">ALGORITMA HASH</label><select id="hashAlgorithm"><option value="argon2id">Argon2id — Utama (64 MiB / t=3)</option><option value="scrypt">scrypt — Alternatif (N=32768)</option><option value="pbkdf2">PBKDF2-HMAC-SHA256 — 600.000 iterasi</option><option value="bcrypt">bcrypt — Kompatibilitas (cost 12)</option></select></div>
+  </div>
+  <div class="actions"><button class="btn btn-primary" id="generateHashBtn" type="button"><i class="bi bi-cpu me-2"></i> GENERATE PASSWORD HASH</button><button class="btn btn-ghost" id="useTestPasswordBtn" type="button"><i class="bi bi-arrow-down-circle me-2"></i> AMBIL PASSWORD DARI FORM 1</button></div>
+  <div class="status-line" id="generatorStatus">Argon2id menjadi pilihan utama. scrypt, PBKDF2, dan bcrypt tersedia sebagai alternatif. Proses dilakukan di browser dan membutuhkan koneksi internet untuk memuat library.</div>
+  <div class="output-box" id="generatedHashBox"><div class="output-title"><strong>HASH YANG DIHASILKAN</strong><span id="generatedHashAlgorithm">ARGON2ID</span></div><textarea id="generatedHash" readonly spellcheck="false"></textarea><div class="actions"><button class="btn btn-ghost" id="copyHashBtn" type="button"><i class="bi bi-clipboard me-2"></i> SALIN HASH</button><button class="btn btn-primary" id="sendHashToTestBtn" type="button"><i class="bi bi-arrow-down-circle me-2"></i> UJI HASH DI FORM 3</button></div></div>
+  <div class="privacy"><i class="bi bi-info-circle-fill"></i><div>Setiap hash menggunakan salt acak baru. Argon2id menghasilkan format PHC, bcrypt menghasilkan modular crypt, sedangkan scrypt dan PBKDF2 menggunakan representasi PHC untuk alat ini. Dukungan verifikasi pada aplikasi lain bergantung pada format dan implementasinya. Library dimuat dari CDN.</div></div>
+</section>
+
+<div class="stage-divider">HASH IDENTIFICATION</div>
+
+<section class="panel input-panel" id="hashTestSection">
+  <div class="stage-number">03 / STORED HASH ANALYZER</div>
+  <div class="panel-head"><div class="panel-icon"><i class="bi bi-search"></i></div><div><h2>Pengujian Hash Password</h2><small>Identifikasi pola algoritma dari hash yang sudah dihasilkan atau tersimpan</small></div></div>
+  <label class="field-label" for="hashInput"><span>MASUKKAN STRING HASH</span><span>HASH ONLY</span></label>
+  <div class="input-wrap"><input id="hashInput" type="text" placeholder="Tempel string hash di sini..." autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="actions"><button class="btn btn-primary" id="analyzeHashBtn" type="button"><i class="bi bi-fingerprint me-2"></i> IDENTIFIKASI HASH</button><button class="btn btn-ghost" id="clearHashBtn" type="button"><i class="bi bi-x-circle me-2"></i> KOSONGKAN</button></div>
+  <div class="form-field" style="margin-top:18px">
+    <label for="candidatePassword">UJI KANDIDAT PASSWORD (OPSIONAL)</label>
+    <input id="candidatePassword" type="password" placeholder="Masukkan password yang diduga digunakan, misalnya Dedi" autocomplete="off">
+    <div class="status-line">Hash tidak bisa dibalik menjadi teks asli. Fitur ini menguji kandidat yang kamu masukkan dengan cara menghitung ulang/verifikasi hash. Jika cocok, sistem dapat menilai kekuatan password kandidat tersebut.</div>
+    <div class="actions"><button class="btn btn-primary" id="verifyCandidateBtn" type="button"><i class="bi bi-shield-lock me-2"></i> VERIFIKASI KANDIDAT & UJI KEKUATAN</button></div>
+  </div>
+  <div id="candidateResult" style="display:none;margin-top:16px"></div>
+  <div id="hashResult" style="display:none;margin-top:22px">
+    <div class="grid">
+      <section class="panel score-panel"><div class="score-label">KEKUATAN PASSWORD ASLI</div><div class="score-ring" id="hashRing"><div class="score-inner"><div class="score-num" id="hashScore">0</div><div class="score-outof">SCORE / 100</div></div></div><div class="strength" id="hashStrength">Belum diuji</div><p class="strength-desc" id="hashStrengthDesc"></p></section>
+      <section class="panel detail-panel"><div class="detail-heading"><i class="bi bi-fingerprint"></i><h3>Identifikasi Algoritma / Format</h3></div><div class="detected"><div class="detected-label">HASIL DETEKSI OTOMATIS</div><div class="detected-name" id="hashType">-</div><p class="detected-desc" id="hashDescription"></p></div><div class="meta-row"><div class="meta-box"><small>Panjang input</small><strong id="hashLength">—</strong></div><div class="meta-box"><small>Kategori</small><strong id="hashCategory">—</strong></div><div class="meta-box"><small>Parameter terdeteksi</small><strong id="hashParameters">—</strong></div><div class="meta-box"><small>Salt</small><strong id="hashSalt">—</strong></div></div></section>
+    </div>
+    <section class="panel content-panel"><div class="section-heading"><i class="bi bi-shield-check"></i><div><h3>Keterangan & Saran Keamanan</h3><p>Rekomendasi berdasarkan pola hash yang teridentifikasi</p></div></div><div class="recommendations" id="hashRecommendations"></div></section>
+  </div>
+</section>
+
+<section class="panel content-panel" id="standardsPanel">
+  <div class="section-heading"><i class="bi bi-database-lock"></i><div><h3>Standar Hash Password</h3><p>Perbandingan algoritma yang umum digunakan untuk penyimpanan password</p></div></div>
+  <div class="standards">
+    <div class="standard"><strong>Argon2id</strong><p>Algoritma password hashing modern dengan perlindungan berbasis memori dan waktu.</p><span class="tag">PILIHAN UTAMA</span></div>
+    <div class="standard"><strong>scrypt</strong><p>Password hashing memory-hard sebagai alternatif ketika Argon2id tidak tersedia.</p><span class="tag">ALTERNATIF</span></div>
+    <div class="standard"><strong>bcrypt</strong><p>Adaptive password hashing yang masih berguna untuk kompatibilitas sistem lama. Perhatikan cost factor dan batas input 72 byte.</p><span class="tag caution">KOMPATIBILITAS</span></div>
+    <div class="standard"><strong>PBKDF2</strong><p>Berbasis iterasi. Tingkat perlindungan bergantung pada jumlah iterasi dan konfigurasi.</p><span class="tag caution">KONFIGURASI PENTING</span></div>
+    <div class="standard"><strong>SHA-256 / SHA-512</strong><p>Hash kriptografi umum yang cepat; tidak tepat digunakan langsung untuk menyimpan password.</p><span class="tag bad">HINDARI LANGSUNG</span></div>
+    <div class="standard"><strong>MD5 / SHA-1</strong><p>Algoritma lama dengan kelemahan kriptografis dan tidak layak untuk penyimpanan password.</p><span class="tag bad">USANG / TIDAK AMAN</span></div>
+  </div>
+</section>
+
+<footer>LOCAL SECURITY ANALYSIS · EDUCATIONAL & DEFENSIVE USE</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/argon2-browser@1.18.0/dist/argon2-bundled.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/scrypt-js@3.0.1/scrypt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/zxcvbn@4.4.2/dist/zxcvbn.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let lastGeneratedHash = '';
+let lastGeneratedPassword = '';
+const enc = new TextEncoder();
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+function setScore(ringId,scoreId,titleId,descId,score,title,desc){
+ const color=score>=80?'#42d69a':score>=60?'#4d9dff':score>=40?'#ffc66d':'#ff6e7c';
+ $(scoreId).textContent=score;$(titleId).textContent=title;$(descId).textContent=desc;
+ $(ringId).style.setProperty('--score-deg',(score*3.6)+'deg');$(ringId).style.setProperty('--score-color',color);
+}
+function rec(text,kind='info'){
+ const icon=kind==='danger'?'bi-exclamation-octagon-fill':kind==='warn'?'bi-exclamation-triangle-fill':'bi-shield-check';
+ return `<div class="recommendation ${kind}"><i class="bi ${icon}"></i><div>${escapeHTML(text)}</div></div>`;
+}
+function toB64(bytes){let bin='';for(const b of bytes)bin+=String.fromCharCode(b);return btoa(bin).replace(/=+$/,'');}
+function fromB64(s){try{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));}catch{return null;}}
+function randomSalt(n=16){const a=new Uint8Array(n);crypto.getRandomValues(a);return a;}
+function detectHash(raw){
+ const v=raw.trim(); let m;
+ if((m=v.match(/^\$(argon2id|argon2i|argon2d)\$v=(\d+)\$m=(\d+),t=(\d+),p=(\d+)\$([^$]+)\$([^$]+)$/i))){
+  const alg=m[1].toLowerCase(),version=+m[2],mem=+m[3],time=+m[4],parallel=+m[5],salt=fromB64(m[6]),digest=fromB64(m[7]);
+  let score=alg==='argon2id'? (mem>=65536&&time>=3&&parallel>=1?96:mem>=19456&&time>=2&&parallel>=1?86:55):alg==='argon2i'?70:55;
+  const name=alg==='argon2id'?'Argon2id':alg==='argon2i'?'Argon2i':'Argon2d';
+  let level=score>=90?'Konfigurasi kuat':score>=80?'Memenuhi batas minimum OWASP':'Perlu peningkatan parameter';
+  let desc=`Format PHC ${name} terdeteksi. Versi ${version}; memori ${mem} KiB; iterasi ${time}; paralelisme ${parallel}.`;
+  if(version!==19)desc+=' Versi bukan v=19 yang umum digunakan saat ini.';
+  if(!salt||salt.length<16)desc+=' Salt tidak terbaca atau lebih pendek dari 16 byte.';
+  if(alg!=='argon2id')desc+=' Untuk password aplikasi, utamakan Argon2id.';
+  if(mem<19456||time<2)desc+=' Parameter berada di bawah rekomendasi minimum OWASP Argon2id.';
+  return {name,category:'Password hashing / PHC',level,desc,score,parameters:`m=${mem} KiB · t=${time} · p=${parallel}`,salt:salt?`${salt.length} byte`:'Tidak terbaca',matched:true,recommendations:[mem>=65536&&time>=3?'Parameter Argon2id memenuhi baseline kuat pada alat ini.':'Tingkatkan parameter setelah mengukur kapasitas server.',salt&&salt.length>=16?'Salt tersedia dan panjangnya memadai.':'Pastikan salt acak dan minimal 16 byte.',alg==='argon2id'?'Pertahankan Argon2id untuk sistem baru.':'Migrasikan ke Argon2id saat password berhasil diverifikasi.']};
+ }
+ if((m=v.match(/^\$2([aby])\$(\d{2})\$[./A-Za-z0-9]{53}$/))){const cost=+m[2],score=cost>=12?82:cost>=10?68:40;return{name:'bcrypt',category:'Password hashing',level:cost>=12?'Cost memadai untuk baseline ini':'Cost perlu ditingkatkan',desc:`Format bcrypt terdeteksi. Varian 2${m[1]}, cost factor ${cost}. bcrypt memiliki batas input efektif 72 byte.`,score,parameters:`cost=${cost}`,salt:'Tertanam dalam string',matched:true,recommendations:[cost>=12?'Cost factor mencapai 12. Ukur performa pada server produksi.':'Tingkatkan cost factor secara bertahap sesuai kemampuan server.','Perhatikan batas input bcrypt 72 byte.','Untuk sistem baru, pertimbangkan migrasi ke Argon2id.']};}
+ if((m=v.match(/^\$scrypt\$ln=(\d+),r=(\d+),p=(\d+)\$([^$]+)\$([^$]+)$/i))){const ln=+m[1],r=+m[2],par=+m[3],salt=fromB64(m[4]),score=ln>=17&&r>=8&&par>=1?88:ln>=15&&r>=8&&par>=1?72:48;return{name:'scrypt',category:'Password hashing / PHC-style',level:score>=85?'Parameter kuat':score>=70?'Parameter moderat':'Perlu peningkatan parameter',desc:`Format scrypt PHC-style terdeteksi. ln=${ln} (N=${2**ln}), r=${r}, p=${par}. Format ini digunakan oleh generator alat ini; interoperabilitas perlu diuji dengan implementasi target.`,score,parameters:`ln=${ln} · r=${r} · p=${par}`,salt:salt?`${salt.length} byte`:'Tidak terbaca',matched:true,recommendations:[ln>=17?'Cost scrypt cukup tinggi.':'Pertimbangkan N=2^17 atau konfigurasi lebih kuat bila kapasitas memori memungkinkan.','Pastikan salt acak dan unik untuk setiap password.','Untuk implementasi baru, Argon2id tetap menjadi pilihan utama.']};}
+ if((m=v.match(/^\$pbkdf2-sha256\$(\d+)\$([^$]+)\$([^$]+)$/i))){const rounds=+m[1],salt=fromB64(m[2]),score=rounds>=600000?84:rounds>=300000?68:rounds>=100000?50:30;return{name:'PBKDF2-HMAC-SHA256',category:'Password hashing / PHC-style',level:score>=80?'Memenuhi baseline alat ini':'Iterasi perlu ditingkatkan',desc:`Format PBKDF2-SHA256 terdeteksi dengan ${rounds.toLocaleString('id-ID')} iterasi. Format ini merupakan representasi PHC-style yang dihasilkan alat ini; verifikasi antar-library perlu disesuaikan.`,score,parameters:`iterasi=${rounds.toLocaleString('id-ID')}`,salt:salt?`${salt.length} byte`:'Tidak terbaca',matched:true,recommendations:[rounds>=600000?'Jumlah iterasi mencapai baseline 600.000 untuk PBKDF2-HMAC-SHA256.':'Tingkatkan iterasi menuju setidaknya 600.000, lalu benchmark.', 'Pastikan salt acak dan unik.','Argon2id lebih disarankan bila tersedia.']};}
+ const tests=[
+ [/^\$5\$(rounds=(\d+)\$)?[^$]+\$[./A-Za-z0-9]{20,}$/i,'SHA-256 Crypt','Unix crypt','Skema password hashing lama. Evaluasi migrasi ke Argon2id.'],
+ [/^\$6\$(rounds=(\d+)\$)?[^$]+\$[./A-Za-z0-9]{80,}$/i,'SHA-512 Crypt','Unix crypt','Skema crypt lama; jangan disamakan dengan SHA-512 digest biasa. Evaluasi migrasi.'],
+ [/^[a-f0-9]{32}$/i,'MD5 (kemungkinan)','Digest heksadesimal','Pola cocok dengan MD5, tetapi identifikasi berdasarkan panjang tidak membuktikan algoritma. Tidak aman untuk password.'],
+ [/^[a-f0-9]{40}$/i,'SHA-1 (kemungkinan)','Digest heksadesimal','Pola cocok dengan SHA-1. Tidak direkomendasikan untuk password.'],
+ [/^[a-f0-9]{64}$/i,'SHA-256 (kemungkinan)','Digest heksadesimal','Pola cocok dengan SHA-256. Hash cepat seperti ini tidak cocok untuk penyimpanan password langsung.'],
+ [/^[a-f0-9]{96}$/i,'SHA-384 (kemungkinan)','Digest heksadesimal','Pola cocok dengan SHA-384. Hash cepat seperti ini tidak cocok untuk penyimpanan password langsung.'],
+ [/^[a-f0-9]{128}$/i,'SHA-512 (kemungkinan)','Digest heksadesimal','Pola cocok dengan SHA-512. Hash cepat seperti ini tidak cocok untuk penyimpanan password langsung.'],
+ [/^\{SHA\}[A-Za-z0-9+/]+=*$/i,'LDAP SHA','Legacy / LDAP','Skema LDAP SHA lama; migrasikan ke password hashing adaptif.'],
+ [/^\{SSHA\}[A-Za-z0-9+/]+=*$/i,'LDAP SSHA','Legacy / LDAP','Skema LDAP SSHA lama; bukan pilihan utama untuk sistem baru.']
+ ];
+ for(const [re,name,category,desc] of tests)if(re.test(v))return{name,category,level:'Tidak direkomendasikan untuk password modern',desc,score:15,parameters:'Tidak tersedia dari pola',salt:'Tidak dapat dipastikan',matched:true,recommendations:['Jangan gunakan digest cepat untuk menyimpan password.', 'Migrasikan ke Argon2id atau password hashing adaptif lain.','Identifikasi berdasarkan pola hanya indikatif; beberapa algoritma memiliki panjang keluaran sama.']};
+ return{name:'Tidak dikenali',category:'Tidak teridentifikasi',level:'Belum dapat dinilai',desc:'String tidak cocok dengan format yang dikenali. Hash identification berbasis pola tidak dapat memastikan algoritma secara mutlak.',score:0,parameters:'Tidak diketahui',salt:'Tidak diketahui',matched:false,recommendations:['Periksa format sumber hash dan dokumentasi sistem pembuatnya.','Jangan menebak algoritma hanya dari panjang string.']};
+}
+function hasRepeatedChunk(value){
+ for(let size=1;size<=4;size++){for(let i=0;i<=value.length-size*3;i++){const chunk=value.slice(i,i+size);if(value.split(chunk).length-1>=3)return true;}}return false;
+}
+function hasSequentialRun(value){
+ const v=value.toLowerCase();if(/qwe|wer|ert|rty|tyu|yui|uio|iop|asd|sdf|dfg|fgh|ghj|hjk|jkl|zxc|xcv|cvb|vbn|bnm/.test(v))return true;
+ for(let i=0;i<v.length-2;i++){const a=v.charCodeAt(i),b=v.charCodeAt(i+1),c=v.charCodeAt(i+2);if((b===a+1&&c===b+1)||(b===a-1&&c===b-1))return true;}return false;
+}
+function analyzePassword(){
+ const p=$('passwordInput').value;if(!p){alert('Masukkan password yang ingin diuji.');$('passwordInput').focus();return;}
+ const chars=[...p],length=chars.length,upper=/[A-Z]/.test(p),lower=/[a-z]/.test(p),number=/[0-9]/.test(p),symbol=/[^A-Za-z0-9]/.test(p),variety=[upper,lower,number,symbol].filter(Boolean).length;
+ const repeated=/(.)\1{2,}/u.test(p)||hasRepeatedChunk(p),sequence=hasSequentialRun(p),hasCommon=/(password|qwerty|letmein|welcome|admin|iloveyou|maung123)/i.test(p),uniqueChars=new Set(chars).size;
+ let estimate=null;try{if(typeof window.zxcvbn==='function')estimate=window.zxcvbn(p);}catch(e){}
+ let score=estimate?estimate.score*25:Math.min(100,Math.round((Math.min(length,24)/24)*60+(variety/4)*40));
+ if(length<12)score=Math.min(score,45);if(repeated)score=Math.min(score,55);if(sequence)score=Math.min(score,60);if(hasCommon)score=Math.min(score,25);if(uniqueChars<=3)score=Math.min(score,25);if(length>=20&&!repeated&&!hasCommon&&score<75)score=Math.min(85,score+10);
+ score=Math.max(0,Math.min(100,score));
+ const title=score>=85?'Sangat Kuat':score>=70?'Kuat':score>=45?'Sedang':'Lemah';
+ const desc='Skor merupakan estimasi berbasis pola dan model tebakan, bukan jaminan password tidak dapat ditebak.';
+ const checks=[[`Panjang ${length} karakter (disarankan 16+ untuk password acak)`,length>=16],['Variasi huruf besar dan kecil',upper&&lower],['Mengandung angka',number],['Mengandung simbol',symbol],['Tidak ada pengulangan karakter panjang',!repeated],['Tidak ada pola urutan umum',!sequence],['Tidak cocok dengan pola password umum',!hasCommon],['Karakter tidak terlalu berulang',uniqueChars>=Math.min(8,length)]];
+ $('strengthChecks').innerHTML=checks.map(([label,ok])=>`<div class="check ${ok?'ok':'no'}"><i class="bi ${ok?'bi-check-circle-fill':'bi-x-circle-fill'}"></i><span>${escapeHTML(label)}</span></div>`).join('');
+ setScore('strengthRing','strengthScore','strengthTitle','strengthDescription',score,title,desc);
+ const recs=[];if(length<16)recs.push(rec('Gunakan password unik minimal 16 karakter, atau passphrase panjang yang tidak mudah ditebak.','warn'));if(estimate&&estimate.feedback&&estimate.feedback.warning)recs.push(rec(estimate.feedback.warning,'warn'));if(estimate&&estimate.feedback&&estimate.feedback.suggestions)estimate.feedback.suggestions.slice(0,3).forEach(x=>recs.push(rec(x,'warn')));if(repeated)recs.push(rec('Hindari pengulangan karakter atau potongan teks yang sama.','warn'));if(sequence)recs.push(rec('Hindari urutan keyboard, alfabet, atau angka yang mudah ditebak.','warn'));if(hasCommon)recs.push(rec('Password memuat kata/pola umum yang mudah masuk daftar tebakan.','danger'));if(!recs.length)recs.push(rec('Tidak ditemukan pola sederhana yang diuji. Tetap gunakan password unik dan MFA.'));
+ recs.push(rec('Password analyzer tidak memeriksa database kebocoran dan tidak menjalankan cracking nyata. Gunakan password manager dan MFA.'));
+ if(estimate){const guesses=estimate.guesses||0;recs.unshift(rec(`Estimasi tebakan model: sekitar ${guesses.toLocaleString('id-ID')} kombinasi. Nilai ini bergantung kamus dan model zxcvbn.`));}
+ $('strengthRecommendations').innerHTML=recs.join('');$('strengthResult').style.display='block';$('strengthResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function generateHash(){
+ const pass=$('generatorPassword').value;if(!pass){alert('Masukkan password yang akan diubah menjadi hash.');$('generatorPassword').focus();return;}
+ const algorithm=$('hashAlgorithm').value,button=$('generateHashBtn');button.disabled=true;button.innerHTML='<i class="bi bi-hourglass-split me-2"></i> MEMPROSES...';$('generatorStatus').textContent='Sedang membuat hash. Jangan tutup halaman.';$('generatedHashBox').style.display='none';
+ try{
+  const salt=randomSalt(16);let result='',label='';
+  if(algorithm==='argon2id'){
+   if(!window.argon2)throw new Error('Library Argon2 tidak termuat. Periksa koneksi internet.');
+   const hashed=await window.argon2.hash({pass,salt,time:3,mem:65536,parallelism:1,hashLen:32,type:window.argon2.ArgonType.Argon2id});result=hashed.encoded;label='ARGON2ID · 64 MiB · t=3 · p=1';
+  }else if(algorithm==='bcrypt'){
+   const bcrypt=window.dcodeIO&&window.dcodeIO.bcrypt;if(!bcrypt)throw new Error('Library bcrypt tidak termuat.');
+   result=await new Promise((resolve,reject)=>bcrypt.hash(pass,12,(err,hash)=>err?reject(err):resolve(hash)));label='BCRYPT · COST 12';
+  }else if(algorithm==='scrypt'){
+   const scryptApi=window.scrypt||window.scryptjs;const scryptFn=typeof scryptApi==='function'?scryptApi:(scryptApi&&scryptApi.scrypt);if(typeof scryptFn!=='function')throw new Error('Library scrypt tidak termuat.');
+   const key=await scryptFn(enc.encode(pass),salt,32768,8,1,32);result=`$scrypt$ln=15,r=8,p=1$${toB64(salt)}$${toB64(key)}`;label='SCRYPT · N=32768 · r=8 · p=1';
+  }else if(algorithm==='pbkdf2'){
+   if(!crypto.subtle)throw new Error('Web Crypto tidak tersedia. Buka melalui HTTPS atau localhost.');
+   const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},key,256);const digest=new Uint8Array(bits);result=`$pbkdf2-sha256$600000$${toB64(salt)}$${toB64(digest)}`;label='PBKDF2-HMAC-SHA256 · 600.000';
+  }
+  lastGeneratedHash=result;lastGeneratedPassword=pass;$('generatedHash').value=result;$('generatedHashAlgorithm').textContent=label;$('generatedHashBox').style.display='block';$('generatorStatus').textContent='Hash berhasil dibuat dengan salt acak baru. Hasil ini perlu diuji kompatibilitasnya sebelum dipakai lintas sistem.';
+ }catch(error){$('generatorStatus').textContent='Gagal membuat hash: '+error.message;alert('Gagal membuat hash: '+error.message);}
+ finally{button.disabled=false;button.innerHTML='<i class="bi bi-cpu me-2"></i> GENERATE PASSWORD HASH';}
+}
+function analyzeHash(){
+ const value=$('hashInput').value.trim();if(!value){alert('Masukkan string hash yang ingin diuji.');$('hashInput').focus();return;}
+ $('candidateResult').style.display='none'; const h=detectHash(value);$('hashType').textContent=h.name;$('hashDescription').textContent=h.desc;$('hashLength').textContent=[...value].length+' karakter';$('hashCategory').textContent=h.category;$('hashParameters').textContent=h.parameters;$('hashSalt').textContent=h.salt;
+ $('hashScore').textContent='—';
+ $('hashStrength').textContent='Belum diuji';
+ $('hashStrengthDesc').textContent='Kekuatan password asli belum diketahui. Masukkan kandidat password dan verifikasi kecocokannya untuk mendapatkan skor yang benar.';
+ $('hashRing').style.setProperty('--score-deg','0deg');
+ $('hashRing').style.setProperty('--score-color','#718096');
+ const kind=h.score>=80?'info':h.score>=50?'warn':'danger';const recs=[rec(h.level,kind),rec('Penilaian konfigurasi hash: '+h.score+'/100 ('+(h.score>=90?'sangat baik':h.score>=80?'baik':h.score>=60?'cukup':'lemah')+'). Nilai ini hanya menilai algoritma dan parameter hash, bukan kualitas password yang digunakan.', 'info'),...h.recommendations.map(x=>rec(x,x.toLowerCase().includes('jangan')||x.toLowerCase().includes('migrasikan')?'warn':'info')),rec('Hash tidak dapat diterjemahkan kembali menjadi password asli. Untuk menilai kekuatan password, masukkan kandidat yang kamu ketahui lalu tekan Verifikasi Kandidat & Uji Kekuatan.', 'warn')];
+ $('hashRecommendations').innerHTML=recs.join('');$('hashResult').style.display='block';$('hashResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function assessCandidatePassword(password){
+ const p=password, length=[...p].length, upper=/[A-Z]/.test(p), lower=/[a-z]/.test(p), number=/[0-9]/.test(p), symbol=/[^A-Za-z0-9]/.test(p);
+ const repeated=/(.)\\1{2,}/u.test(p)||hasRepeatedChunk(p), sequence=hasSequentialRun(p);
+ let estimate=null;try{if(typeof window.zxcvbn==='function')estimate=window.zxcvbn(p);}catch(e){}
+ let score=estimate?estimate.score*25:Math.min(100,Math.round((Math.min(length,24)/24)*60+([upper,lower,number,symbol].filter(Boolean).length/4)*40));
+ if(length<12)score=Math.min(score,45);
+ if(repeated)score=Math.min(score,55);
+ if(sequence)score=Math.min(score,60);
+ if(/^(dedi|admin|password|qwerty|welcome|letmein|123456|iloveyou)$/i.test(p))score=Math.min(score,10);
+ if(length<8)score=Math.min(score,20);
+ const title=score>=85?'Sangat Kuat':score>=70?'Kuat':score>=45?'Sedang':'Lemah';
+ const guesses=estimate&&estimate.guesses?estimate.guesses:null;
+ return {score,title,length,estimate,guesses,repeated,sequence};
+}
+async function verifyCandidate(){
+ const hash=$('hashInput').value.trim(), candidate=$('candidatePassword').value;
+ if(!hash){alert('Masukkan hash terlebih dahulu.');$('hashInput').focus();return;}
+ if(!candidate){alert('Masukkan kandidat password yang ingin diuji.');$('candidatePassword').focus();return;}
+ const button=$('verifyCandidateBtn'), box=$('candidateResult');
+ button.disabled=true;button.innerHTML='<i class="bi bi-hourglass-split me-2"></i> MEMVERIFIKASI...';
+ box.style.display='block';box.innerHTML=rec('Sedang memverifikasi kandidat terhadap hash. Proses ini dapat memerlukan waktu sesuai parameter Argon2id.', 'info');
+ try{
+  const h=detectHash(hash);let matched=false, supported=true;
+  if(h.name==='Argon2id'||h.name==='Argon2i'||h.name==='Argon2d'){
+   if(!window.argon2)throw new Error('Library Argon2 tidak termuat. Periksa koneksi internet.');
+   try{await window.argon2.verify({pass:candidate,encoded:hash});matched=true;}catch(e){matched=false;}
+  }else if(h.name==='bcrypt'){
+   const bcrypt=window.dcodeIO&&window.dcodeIO.bcrypt;if(!bcrypt)throw new Error('Library bcrypt tidak termuat.');
+   matched=await new Promise((resolve,reject)=>bcrypt.compare(candidate,hash,(err,ok)=>err?reject(err):resolve(ok)));
+  }else if(h.name==='PBKDF2-HMAC-SHA256'){
+   const m=hash.match(/^\\$pbkdf2-sha256\\$(\\d+)\\$([^$]+)\\$([^$]+)$/i);if(!m)throw new Error('Format PBKDF2 tidak valid.');
+   const rounds=Number(m[1]),salt=fromB64(m[2]),expected=fromB64(m[3]);
+   const key=await crypto.subtle.importKey('raw',enc.encode(candidate),'PBKDF2',false,['deriveBits']);
+   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:rounds,hash:'SHA-256'},key,expected.length*8);
+   const actual=new Uint8Array(bits);matched=actual.length===expected.length&&actual.every((b,i)=>b===expected[i]);
+  }else if(h.name==='scrypt'){
+   const m=hash.match(/^\\$scrypt\\$ln=(\\d+),r=(\\d+),p=(\\d+)\\$([^$]+)\\$([^$]+)$/i);if(!m)throw new Error('Format scrypt tidak valid.');
+   const ln=Number(m[1]),r=Number(m[2]),par=Number(m[3]),salt=fromB64(m[4]),expected=fromB64(m[5]);
+   const api=window.scrypt||window.scryptjs,fn=typeof api==='function'?api:(api&&api.scrypt);if(typeof fn!=='function')throw new Error('Library scrypt tidak termuat.');
+   const actual=await fn(enc.encode(candidate),salt,2**ln,r,par,expected.length);
+   matched=actual.length===expected.length&&actual.every((b,i)=>b===expected[i]);
+  }else supported=false;
+  if(!supported){
+   box.innerHTML=rec('Format hash ini belum didukung untuk verifikasi kandidat. Algoritma terdeteksi: '+h.name+'. Identifikasi format tetap dapat dilakukan, tetapi kecocokan plaintext belum dapat diuji.', 'warn');
+   return;
+  }
+  if(matched){
+   const a=assessCandidatePassword(candidate);
+   const color=a.score>=70?'ok':'danger';
+   const feedback=a.estimate&&a.estimate.feedback&&a.estimate.feedback.warning?a.estimate.feedback.warning:(a.score<45?'Password sangat mudah ditebak. Ganti dengan password unik yang panjang dan tidak terkait nama pribadi.':'Tidak ditemukan peringatan utama dari model. Tetap gunakan password unik.');
+   setScore('hashRing','hashScore','hashStrength','hashStrengthDesc',a.score,a.title,'Skor ini berasal dari kandidat password yang berhasil diverifikasi terhadap hash. Ini bukan skor algoritma hash.');
+   box.innerHTML=`<div class="detected"><div class="detected-label">KANDIDAT TERVERIFIKASI</div><div class="detected-name" style="color:${a.score<45?'var(--red)':'var(--green)'}">COCOK — PASSWORD DITEMUKAN</div><p class="detected-desc">Kandidat yang kamu masukkan cocok dengan hash. Ini bukan hasil dekripsi; sistem berhasil memverifikasi tebakan yang diberikan.</p></div><div class="meta-row"><div class="meta-box"><small>Kekuatan password kandidat</small><strong>${a.score}/100 · ${a.title}</strong></div><div class="meta-box"><small>Panjang password</small><strong>${a.length} karakter</strong></div></div><div class="recommendations" style="margin-top:12px">${rec(feedback,a.score<45?'danger':'info')}${a.guesses?rec('Estimasi tebakan model zxcvbn: sekitar '+a.guesses.toLocaleString('id-ID')+'. Ini estimasi model, bukan waktu cracking yang pasti.') : ''}${rec('Hash yang kuat tidak memperbaiki password lemah. Ganti password ini dengan password acak/unik atau passphrase panjang.','warn')}</div>`;
+  }else{
+   $('hashScore').textContent='—';$('hashStrength').textContent='Belum diketahui';$('hashStrengthDesc').textContent='Kandidat tidak cocok. Kekuatan password asli belum dapat dinilai.';
+   $('hashRing').style.setProperty('--score-deg','0deg');$('hashRing').style.setProperty('--score-color','#718096');
+   box.innerHTML=rec('Kandidat tidak cocok dengan hash ini. Sistem tidak dapat menyimpulkan password asli dari ketidakcocokan tersebut. Coba kandidat lain yang memang kamu ketahui. Jika kandidat yang cocok tidak tersedia, kekuatan password tidak bisa diketahui hanya dari hash.', 'warn');
+  }
+ }catch(error){box.innerHTML=rec('Verifikasi gagal: '+error.message,'danger');}
+ finally{button.disabled=false;button.innerHTML='<i class="bi bi-shield-lock me-2"></i> VERIFIKASI KANDIDAT & UJI KEKUATAN';}
+}
+$('analyzePasswordBtn').addEventListener('click',analyzePassword);
+$('passwordInput').addEventListener('keydown',e=>{if(e.key==='Enter')analyzePassword();});
+$('togglePassword').addEventListener('click',()=>{const show=$('passwordInput').type==='password';$('passwordInput').type=show?'text':'password';$('togglePassword').innerHTML=`<i class="bi ${show?'bi-eye-slash':'bi-eye'}"></i>`;});
+$('clearPasswordBtn').addEventListener('click',()=>{$('passwordInput').value='';$('strengthResult').style.display='none';$('passwordInput').focus();});
+$('useTestPasswordBtn').addEventListener('click',()=>{const value=$('passwordInput').value;if(!value){alert('Isi password pada form pertama terlebih dahulu.');return;}$('generatorPassword').value=value;$('generatorPassword').focus();});
+$('generateHashBtn').addEventListener('click',generateHash);
+$('copyHashBtn').addEventListener('click',async()=>{if(!lastGeneratedHash)return;try{await navigator.clipboard.writeText(lastGeneratedHash);$('copyHashBtn').innerHTML='<i class="bi bi-check2 me-2"></i> TERSALIN';}catch(e){$('generatedHash').select();document.execCommand('copy');$('copyHashBtn').textContent='TERSALIN';}});
+$('sendHashToTestBtn').addEventListener('click',()=>{$('hashInput').value=lastGeneratedHash;$('candidatePassword').value=lastGeneratedPassword;$('hashTestSection').scrollIntoView({behavior:'smooth'});analyzeHash();if(lastGeneratedPassword)verifyCandidate();$('hashInput').focus();});
+$('analyzeHashBtn').addEventListener('click',analyzeHash);
+$('verifyCandidateBtn').addEventListener('click',verifyCandidate);
+$('hashInput').addEventListener('keydown',e=>{if(e.key==='Enter')analyzeHash();});
+$('clearHashBtn').addEventListener('click',()=>{$('hashInput').value='';$('candidatePassword').value='';$('candidateResult').style.display='none';$('hashResult').style.display='none';$('hashInput').focus();});
+</script>
+</body>
+</html>
